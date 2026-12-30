@@ -4,6 +4,19 @@
 
 An end-to-end Python data pipeline that collects, cleans, validates, and scores public B2B leads automatically on a daily schedule using GitHub Actions.
 
+## Pipeline Architecture
+
+```mermaid
+flowchart LR
+    A[Public Business Listings] --> B[src/scraper.py]
+    B --> C[(data/raw_leads.csv)]
+    C --> D[src/cleaner_enricher.py]
+    D --> E{DNS MX & Deduplication}
+    E --> F[Lead Scoring 0-100]
+    F --> G[(data/cleaned_leads.csv)]
+    H[GitHub Actions Daily 8AM EAT] -.-> B
+    H -.-> D
+```
 ---
 
 ## Live Pipeline Proof (Click to View Data)
