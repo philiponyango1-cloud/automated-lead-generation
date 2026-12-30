@@ -1,9 +1,6 @@
 # Automated B2B Lead Generation & Enrichment Pipeline
 
-[![Automated Lead Pipeline](https://github.com)](https://github.com)
-![Python](https://shields.io)
-![Pandas](https://shields.io)
-![License](https://shields.io)
+`Python` `Pandas` `DNSPython` `BeautifulSoup` `GitHub Actions` `Web Scraping` `Data Cleaning` `Lead Scoring` `B2B Automation`
 
 An end-to-end Python data pipeline that collects, cleans, validates, and scores public B2B leads automatically on a daily schedule using GitHub Actions.
 
