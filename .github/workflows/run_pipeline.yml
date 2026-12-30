@@ -29,11 +29,12 @@ jobs:
       - name: Run cleaner and enricher
         run: python src/cleaner_enricher.py
 
-      - name: Commit updated cleaned leads
+      - name: Commit updated cleaned leads and chart
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/cleaned_leads.csv
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update cleaned and scored leads"
+          git add -f data/cleaned_leads.csv outputs/lead_cleaning_summary.png
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update cleaned leads and visual summary figure"
           git push
+
           
