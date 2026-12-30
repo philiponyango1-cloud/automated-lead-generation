@@ -2,17 +2,23 @@ import re
 import dns.resolver
 import pandas as pd
 from pathlib import Path
-
 def clean_phone(phone: str) -> str:
-    """Standardizes phone numbers to international format (+254 default for local 07/01)."""
+    """Standardizes US (+1) and Kenyan (+254) phone numbers to E.164 format."""
     if pd.isna(phone):
         return ""
     digits = re.sub(r"\D", "", str(phone))
-    if digits.startswith("0") and len(digits) == 10:
+    # Kenyan local format (07XXXXXXXX or 01XXXXXXXX) -> +254
+    if digits.startswith(("07", "01")) and len(digits) == 10:
         return "+254" + digits[1:]
     if digits.startswith("254") and len(digits) == 12:
         return "+" + digits
+    # US/North American format (10 digits not starting with 0, or 11 digits starting with 1) -> +1
+    if len(digits) == 10 and not digits.startswith("0"):
+        return "+1" + digits
+    if digits.startswith("1") and len(digits) == 11:
+        return "+" + digits
     return "+" + digits if digits else ""
+
 
 def validate_email_mx(email: str) -> bool:
     """Checks email syntax and verifies the domain has active MX mail servers."""
