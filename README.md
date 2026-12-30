@@ -6,6 +6,15 @@ An end-to-end Python data pipeline that collects, cleans, validates, and scores 
 
 ## Pipeline Architecture
 
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://raw.githubusercontent.com/philiponyango1-cloud/automated-lead-generation/main/outputs/lead_cleaning_summary.png" alt="Before and After Lead Cleaning Summary" width="100%">
+      <br><sub><b>Figure 1:</b> Before vs. After Lead Cleaning Funnel &amp; Lead Quality Scores</sub>
+    </td>
+  </tr>
+</table>
+
 ```mermaid
 flowchart TD
     A["<b>Public Business Listings</b>"] --> B["<b>src/scraper.py</b><br/>Contact Extraction"]
