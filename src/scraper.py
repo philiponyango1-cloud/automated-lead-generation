@@ -28,12 +28,13 @@ def extract_contacts_from_site(url: str) -> dict:
         if clean_emails:
             result["email"] = clean_emails[0]
 
-        phones = re.findall(r"(?:\+254|0)[17]\d{8}", re.sub(r"[\s-]", "", text))
+        phones = re.findall(
+            r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|(?:\+254|0)[17]\d{8}",
+            text,
+        )
         if phones:
-            result["phone"] = phones[0]
-    except Exception as exc:
-        print(f"Skipping {url}: {exc}")
-    return result
+            result["phone"] = phones[0].strip()
+
 
 def scrape_targets(targets: list[dict], output_path: str) -> None:
     """Enriches a target list of public business URLs and writes raw leads to CSV."""
