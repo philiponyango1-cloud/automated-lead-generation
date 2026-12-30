@@ -7,7 +7,7 @@ An end-to-end Python data pipeline that collects, cleans, validates, and scores 
 ## Pipeline Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["<b>Public Business Listings</b>"] --> B["<b>src/scraper.py</b><br/>Contact Extraction"]
     B --> C[("<b>data/raw_leads.csv</b>")]
     C --> D["<b>src/cleaner_enricher.py</b><br/>Pandas Cleaning"]
