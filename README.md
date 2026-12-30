@@ -8,14 +8,24 @@ An end-to-end Python data pipeline that collects, cleans, validates, and scores 
 
 ```mermaid
 flowchart LR
-    A[Public Business Listings] --> B[src/scraper.py]
-    B --> C[(data/raw_leads.csv)]
-    C --> D[src/cleaner_enricher.py]
-    D --> E{DNS MX & Deduplication}
-    E --> F[Lead Scoring 0-100]
-    F --> G[(data/cleaned_leads.csv)]
-    H[GitHub Actions Daily 8AM EAT] -.-> B
+    A["<b>Public Business Listings</b>"] --> B["<b>src/scraper.py</b><br/>Contact Extraction"]
+    B --> C[("<b>data/raw_leads.csv</b>")]
+    C --> D["<b>src/cleaner_enricher.py</b><br/>Pandas Cleaning"]
+    D --> E{"<b>DNS MX &<br/>Deduplication</b>"}
+    E --> F["<b>Lead Scoring<br/>(0–100)</b>"]
+    F --> G[("<b>data/cleaned_leads.csv</b><br/>Verified Output")]
+    H["<b>GitHub Actions</b><br/>Daily 8:00 AM EAT"] -.-> B
     H -.-> D
+
+    style A fill:#1e40af,stroke:#93c5fd,stroke-width:2px,color:#ffffff
+    style B fill:#0369a1,stroke:#7dd3fc,stroke-width:2px,color:#ffffff
+    style C fill:#334155,stroke:#cbd5e1,stroke-width:2px,color:#ffffff
+    style D fill:#0f766e,stroke:#5eead4,stroke-width:2px,color:#ffffff
+    style E fill:#b45309,stroke:#fcd34d,stroke-width:2px,color:#ffffff
+    style F fill:#6d28d9,stroke:#c4b5fd,stroke-width:2px,color:#ffffff
+    style G fill:#15803d,stroke:#86efac,stroke-width:2px,color:#ffffff
+    style H fill:#be123c,stroke:#fda4af,stroke-width:2px,color:#ffffff
+    
 ```
 ---
 
