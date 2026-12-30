@@ -1,24 +1,23 @@
 import re
 import dns.resolver
 import pandas as pd
+import matplotlib.pyplot as plt
 from pathlib import Path
+
 def clean_phone(phone: str) -> str:
     """Standardizes US (+1) and Kenyan (+254) phone numbers to E.164 format."""
     if pd.isna(phone):
         return ""
     digits = re.sub(r"\D", "", str(phone))
-    # Kenyan local format (07XXXXXXXX or 01XXXXXXXX) -> +254
     if digits.startswith(("07", "01")) and len(digits) == 10:
         return "+254" + digits[1:]
     if digits.startswith("254") and len(digits) == 12:
         return "+" + digits
-    # US/North American format (10 digits not starting with 0, or 11 digits starting with 1) -> +1
     if len(digits) == 10 and not digits.startswith("0"):
         return "+1" + digits
     if digits.startswith("1") and len(digits) == 11:
         return "+" + digits
     return "+" + digits if digits else ""
-
 
 def validate_email_mx(email: str) -> bool:
     """Checks email syntax and verifies the domain has active MX mail servers."""
@@ -51,7 +50,45 @@ def score_lead(row: pd.Series) -> int:
         score += 5
     return min(score, 100)
 
-def run_pipeline(input_path: str, output_path: str) -> None:
+def generate_visual_report(raw_count: int, df: pd.DataFrame, chart_path: str) -> None:
+    """Creates a clean 2-panel Before & After figure comparing raw vs. verified leads."""
+    Path(chart_path).parent.mkdir(parents=True, exist_ok=True)
+    plt.style.use("seaborn-v0_8-whitegrid")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5), dpi=150)
+
+    stages = ["Raw Input\nRecords", "Unique\nBusinesses", "Formatted\nPhones", "MX-Verified\nEmails"]
+    counts = [
+        raw_count,
+        len(df),
+        int((df["phone_clean"] != "").sum()),
+        int(df["email_valid"].sum()),
+    ]
+    colors_1 = ["#94a3b8", "#0284c7", "#0d9488", "#16a34a"]
+    bars1 = ax1.bar(stages, counts, color=colors_1, width=0.55)
+    ax1.set_title("Before vs. After Data Cleaning", fontsize=12, fontweight="bold", pad=12)
+    ax1.set_ylabel("Record Count", fontsize=10)
+    ax1.set_ylim(0, max(counts) + 1.5)
+    for bar in bars1:
+        yval = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, yval + 0.15, str(int(yval)),
+                 ha="center", va="bottom", fontweight="bold", fontsize=10)
+
+    df_sorted = df.sort_values(by="lead_score", ascending=True)
+    colors_2 = ["#16a34a" if s >= 80 else "#f59e0b" if s >= 50 else "#dc2626" for s in df_sorted["lead_score"]]
+    bars2 = ax2.barh(df_sorted["business_name"], df_sorted["lead_score"], color=colors_2, height=0.55)
+    ax2.set_title("Lead Quality Score (0–100)", fontsize=12, fontweight="bold", pad=12)
+    ax2.set_xlabel("Quality Score", fontsize=10)
+    ax2.set_xlim(0, 115)
+    for bar in bars2:
+        xval = bar.get_width()
+        ax2.text(xval + 2, bar.get_y() + bar.get_height() / 2, f"{int(xval)}",
+                 va="center", ha="left", fontweight="bold", fontsize=10)
+
+    plt.tight_layout()
+    plt.savefig(chart_path, bbox_inches="tight")
+    plt.close()
+
+def run_pipeline(input_path: str, output_path: str, chart_path: str) -> None:
     df = pd.read_csv(input_path)
     initial_count = len(df)
 
@@ -67,9 +104,10 @@ def run_pipeline(input_path: str, output_path: str) -> None:
 
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_path, index=False)
+    generate_visual_report(initial_count, df, chart_path)
 
     print(f"Processed {initial_count} raw rows -> {len(df)} unique leads saved to {output_path}")
-    print(f"Valid emails verified: {df['email_valid'].sum()} / {len(df)}")
+    print(f"Saved Before/After visual figure to {chart_path}")
 
 if __name__ == "__main__":
-    run_pipeline("data/raw_leads.csv", "data/cleaned_leads.csv")
+    run_pipeline("data/raw_leads.csv", "data/cleaned_leads.csv", "outputs/lead_cleaning_summary.png")
