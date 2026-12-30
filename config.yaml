@@ -1,0 +1,25 @@
+campaign:
+  industry_name: "US Dental Clinics"
+  target_region: "Texas, USA"
+  # Keywords used to verify the business actually belongs to the target niche
+  industry_keywords:
+    - "dental"
+    - "dentist"
+    - "orthodontics"
+    - "implant"
+    - "patient"
+
+# Seed websites or public directory URLs to enrich
+targets:
+  - business_name: "South Austin Dental"
+    website: "https://southaustindental.com"
+    rating: 4.9
+    reviews_count: 112
+  - business_name: "Austin Dental Center PC"
+    website: "https://smileaustin.com"
+    rating: 4.8
+    reviews_count: 85
+  - business_name: "KC Dental"
+    website: "https://kcdentalaustin.com"
+    rating: 4.7
+    reviews_count: 64
